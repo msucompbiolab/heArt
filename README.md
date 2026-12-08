@@ -110,3 +110,16 @@ sha256: `30c97fd29382474a820882cbd04a6bbb64d7b5b2c2cf7e618c87e590b322b422`.
 
 [`VALIDATION.md`](VALIDATION.md) records what was rerun from a clean copy of this repository
 and how closely it matched the reported runs.
+
+## License and citation
+
+This repository is released under the [MIT License](LICENSE). The mesh in `inputs/mesh/`
+derives from the CC BY 4.0 dataset of Strocchi et al. (see [Mesh](#mesh)); reuse of the mesh
+also requires attribution to that dataset.
+
+If you use this code, please cite the accompanying paper ([`CITATION.cff`](CITATION.cff)):
+
+> Ziaei-Rad V, Hager S, Campbell KS, Wenk JF, Lee L-C. A finite element computational
+> framework coupling four-chamber heart mechanics with the systemic and pulmonary
+> circulations. Research Square (preprint), 2026.
+> [doi:10.21203/rs.3.rs-9204887/v1](https://doi.org/10.21203/rs.3.rs-9204887/v1)
