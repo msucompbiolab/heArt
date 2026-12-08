@@ -2737,6 +2737,19 @@ class MEmodel(object):
             _act_params["Tmax_region_base"] = float(_act_params["Tmax"])
             _act_params["Tmax"] = self.tmax_region_field
 
+        # [tau_rv] RV-specific relaxation constant: DG0 field = tau_rv on the RV region, tau elsewhere.
+        _tau_rv = self.SimDet.get("tau_rv")
+        if _tau_rv is not None:
+            _act_params = self.SimDet["GiccioneParams"]["Active params"]
+            _tau_fld = df.Function(df.FunctionSpace(self.mesh_me, "DG", 0), name="tau_region")
+            self._regional_tmax_values(_tau_fld, {int(self.SimDet.get("rv_rid", 9)): float(_tau_rv)},
+                                       float(_act_params["tau"]))
+            activeparams["tau_region_field"] = _tau_fld   # NOT in SimDet (SimDet is JSON-logged)
+            self.tau_region_field = _tau_fld
+            printout("[tau_rv] RV relaxation tau = %.6g ms on matid %d (other regions %.6g ms); field min %.6g max %.6g"
+                     % (float(_tau_rv), int(self.SimDet.get("rv_rid", 9)), float(_act_params["tau"]),
+                        _tau_fld.vector().min(), _tau_fld.vector().max()), self.mesh_me.mpi_comm())
+
         activeforms = activeForms(activeparams)
         self.activeforms = activeforms
 
@@ -3104,6 +3117,15 @@ class MEmodel(object):
                     else:
                         F1 = add_passive_region(F1, dx_me(int(regionid)), scale=scale)
                     region_cnt += 1
+
+        # [kappa_aug] consistent augmentation of the incompressibility constraint: zero at J = 1, so the
+        # continuous problem is unchanged; in equal-order P1-P1 it makes EVERY cell resist volume loss
+        # (the pressure constraint is enforced per nodal patch and leaves very small cells unconstrained).
+        _kaug = float(self.SimDet.get("kappa_aug", 0.0) or 0.0)
+        if _kaug > 0.0:
+            F1 = F1 + df.derivative(df.Constant(_kaug) / 2.0 * (J - 1.0) ** 2.0, w_me, wtest_me) * dx_me
+            printout("[kappa_aug] volumetric augmentation kappa_aug = %.6g Pa on all regions" % _kaug,
+                     self.mesh_me.mpi_comm())
 
         if self._active_strain:
             # Active strain delivers contraction through Fa (growth_tensor) acting on the

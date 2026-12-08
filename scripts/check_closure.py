@@ -1,19 +1,9 @@
 #!/usr/bin/env python3
-"""Assert the package is exactly the import closure of the run -- no more, no less.
+"""Check that the package holds exactly the Python files the runs import.
 
-Two failure modes this guards against:
-
-  * something needed was dropped -- an import that resolves to nothing and is NOT one of
-    the capabilities removed on purpose. That is a run that dies after the JIT compile;
-  * something unneeded crept back in -- a .py file no import reaches.
-
-The four modules below were removed because this run cannot reach them: the configuration
-selects Guccione passive and Time-varying active, and kappa = 0. Their import sites sit
-inside branches in files that are byte-locked by code_provenance, so the statements stay
-and are expected to dangle. Reaching one raises ImportError, which is the correct outcome:
-this package reproduces one run and is not a general solver.
-
-Needs only the standard library. Exit 0 when the closure is exact.
+Walks the imports from demo/fch_baseline.py and fails when an import of a package module
+resolves to no file (other than the two listed in REMOVED), or when a .py file (outside scripts/) is reached by no import.
+Standard library only. Exit status 0 when both hold.
 """
 import ast
 import sys
@@ -22,11 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = "demo/fch_baseline.py"
 
+# Imported only inside branches these runs do not take; the modules are not shipped.
 REMOVED = {
-    "src.mechanics.holzapfelogden": "alternative passive law (config selects Guccione)",
-    "src.mechanics.GuccioneAct": "alternative active law (config selects Time-varying)",
-    "src.mechanics.transverse_config": "cross-fibre activation (kappa = 0 here)",
-    "src.mechanics.rigid_support": "automatic rigid-body removal (not used by this arm)",
+    "src.mechanics.transverse_config": "cross-fibre activation (not used)",
+    "src.mechanics.rigid_support": "automatic rigid-body removal (not used)",
 }
 
 

@@ -79,6 +79,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Override the Burkhoff slack sarcomere length l0 (um) for every chamber "
                         "(canonical 1.5). Lower values keep active tension at shorter sarcomeres "
                         "(smaller ESV); a modelling choice below Guccione 1993's 1.58, WARNed.")
+    p.add_argument("--active-lr", type=float, default=None,
+                   help="v13: override the reference sarcomere length lr (um) for every chamber "
+                        "(canonical 1.85). For an ED-reference start, lr is the end-diastolic sarcomere length.")
     p.add_argument("--active-strain", action="store_true", default=False,
                    help="Use the multiplicative active-strain split F=Fe*Fa (per-chamber gamma "
                         "REPLACES Tmax; removes the active-stress ellipticity ceiling). Pair with "
@@ -103,6 +106,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Moderate dt (ms) for isovolumic relaxation + early filling.")
     p.add_argument("--dt-filling", type=float, default=None,
                    help="Large dt (ms) for the active-free filling/diastasis plateau.")
+    p.add_argument("--kappa-aug", type=float, default=0.0,
+                   help="Volumetric augmentation modulus (Pa): adds kappa/2 (J-1)^2 to the incompressible form. 0 disables.")
+    p.add_argument("--tau-rv", type=float, default=None,
+                   help="RV-specific active relaxation time constant (ms); default: shared ventricular tau.")
     p.add_argument("--dt-relax-n-tau", type=float, default=4.0,
                    help="Relaxation ends (filling begins) at t_trans + n*tau.")
     p.add_argument("--backoff-min-factor", type=float, default=None,
@@ -208,12 +215,15 @@ def main(argv=None) -> None:
         tmax_la=args.tmax_la,
         tmax_ra=args.tmax_ra,
         active_l0_um=args.active_l0,
+        active_lr_um=args.active_lr,
         active_strain=args.active_strain,
         gamma_lv=args.gamma_lv,
         gamma_rv=args.gamma_rv,
         gamma_la=args.gamma_la,
         gamma_ra=args.gamma_ra,
         viscous_eta=args.viscous_eta,
+        tau_rv=args.tau_rv,
+        kappa_aug=args.kappa_aug,
         dt_systole=args.dt_systole,
         dt_relax=args.dt_relax,
         dt_filling=args.dt_filling,

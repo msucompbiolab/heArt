@@ -146,6 +146,7 @@ def build_fch_baseline_config(
     tmax_la: Optional[float] = None,
     tmax_ra: Optional[float] = None,
     active_l0_um: Optional[float] = None,
+    active_lr_um: Optional[float] = None,
     active_strain: bool = False,
     gamma_lv: Optional[float] = None,
     gamma_rv: Optional[float] = None,
@@ -153,6 +154,8 @@ def build_fch_baseline_config(
     gamma_ra: Optional[float] = None,
     # --- ported solver-robustness knobs (run_light parity with lv_baseline) -------
     viscous_eta: float = 0.0,
+    tau_rv: Optional[float] = None,
+    kappa_aug: float = 0.0,
     dt_systole: Optional[float] = None,
     dt_relax: Optional[float] = None,
     dt_filling: Optional[float] = None,
@@ -252,6 +255,11 @@ def build_fch_baseline_config(
         _log_cfg("warn", "WARNING: Burkhoff slack sarcomere length l0 OVERRIDDEN (all chambers); the "
                          "length-tension dead zone moves to shorter sarcomeres", l0_um=float(active_l0_um))
 
+    if active_lr_um is not None:
+        SimDet["GiccioneParams"]["Active params"]["lr"] = float(active_lr_um)
+        _log_cfg("warn", "WARNING: reference sarcomere length lr OVERRIDDEN (all chambers); v13 ED-reference test",
+                 lr_um=float(active_lr_um))
+
     # 1b) ACTIVE-STRAIN contraction (opt-in). Replaces the additive active stress with the
     #    multiplicative split F = Fe*Fa (per-chamber gamma = max fibre shortening REPLACES Tmax);
     #    removes the active-stress loss-of-ellipticity ceiling. MEmodel reads SimDet["active_strain"]
@@ -330,6 +338,12 @@ def build_fch_baseline_config(
     if dt_filling is not None:
         SimDet["dt_filling"] = float(dt_filling)
     SimDet["dt_relax_n_tau"] = float(dt_relax_n_tau)
+    if kappa_aug and float(kappa_aug) > 0.0:
+        SimDet["kappa_aug"] = float(kappa_aug)
+        _log_cfg("warn", "WARNING: volumetric augmentation kappa_aug=%g Pa (not in Methods yet)" % float(kappa_aug))
+    if tau_rv is not None:
+        SimDet["tau_rv"] = float(tau_rv)
+        _log_cfg("warn", "WARNING: RV-specific relaxation time constant tau_rv=%g ms (not in Methods yet)" % float(tau_rv))
     if backoff_min_factor is not None:
         SimDet["backoff_min_factor"] = float(backoff_min_factor)
     SimDet["coupling_allow_nonconverged"] = bool(coupling_allow_nonconverged)

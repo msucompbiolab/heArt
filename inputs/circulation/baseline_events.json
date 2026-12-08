@@ -1,0 +1,10 @@
+{
+ "E1_mv_close": 756.0,
+ "E2_peak_plv": 79.0,
+ "E3_tv_open": 318.5,
+ "E4_mv_open": 343.0,
+ "E5_atrial": 688.0,
+ "E6_end_systole": 285.0,
+ "E7_early_filling": 398.5,
+ "_note": "cycle-local ms from this arm's settled 0D beat (anchored surrogate); mitral closure capped at 790 ms if it wraps; end-systole snapshot capped at 285 ms (FE aortic closure 276-286 ms)"
+}

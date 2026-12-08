@@ -293,9 +293,31 @@ def _build_fch_form(ctx: SpringBCContext, sim_options: Dict):
     rel = ctx.displacement - ctx.previous_displacement
 
     normal_proj = df.outer(ctx.current_normal, ctx.current_normal)
-    surfaces = [
-        {"ids": [sim_options.get("epiid"), sim_options.get("apxid")], "normal": normal_proj, "k_pair": epi_k},
-    ]
+    import os as _os
+    _ov = lambda n, cur: ([float(x) for x in _os.environ[n].split(",")] if _os.environ.get(n) else cur)
+    epi_k = _ov("FCH_SPRING_EPI", epi_k); atrial_k = _ov("FCH_SPRING_ATRIAL", atrial_k); aorta_k = _ov("FCH_SPRING_AORTA", aorta_k)
+    _ann = _os.environ.get("FCH_SPRING_ANNULAR")
+    _gain = float(_os.environ.get("FCH_APEX_GAIN", "1") or 1)
+    _epi_k = list(epi_k)
+    if _gain != 1.0:
+        _pt = [float(x) for x in _os.environ["FCH_APEX_PT"].split(",")]
+        _ax = [float(x) for x in _os.environ["FCH_APEX_AX"].split(",")]
+        _L = float(_os.environ["FCH_APEX_LEN"]); _s0 = float(_os.environ.get("FCH_APEX_S0", "0.3"))
+        _X = ufl.SpatialCoordinate(ctx.test_function.ufl_domain())
+        _s = ufl.dot(_X - df.Constant(_pt), df.Constant(_ax)) / _L
+        _m = 1.0 + (_gain - 1.0) * ufl.max_value(0.0, 1.0 - _s / _s0)
+        _epi_k = [_m * epi_k[0], epi_k[1]]
+    if _ann is None:
+        surfaces = [
+            {"ids": [sim_options.get("epiid"), sim_options.get("apxid")], "normal": normal_proj, "k_pair": _epi_k},
+        ]
+    else:
+        _ak = [float(x) for x in _ann.split(",")]
+        surfaces = [
+            {"ids": [sim_options.get("epiid")], "normal": normal_proj, "k_pair": _epi_k},
+            {"ids": [sim_options.get("apxid")], "normal": normal_proj, "k_pair": _ak},
+        ]
+    print("[bc35] FCH support: epi_k=%s apex_gain=%s annular=%s atrial=%s aorta=%s" % (epi_k, _gain, _ann, atrial_k, aorta_k), flush=True)
     aorta_id = sim_options.get("aortaid")
     if aorta_id is not None:
         surfaces.append(

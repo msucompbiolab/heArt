@@ -121,7 +121,9 @@ def restart_fingerprint(IODet: dict, SimDet: dict) -> Dict[str, Any]:
         "Cparam_la": SimDet.get("Cparam_la"), "Cparam_ra": SimDet.get("Cparam_ra"),
         "Tmax_lv": SimDet.get("Tmax_lv"), "Tmax_rv": SimDet.get("Tmax_rv"),
         "Tmax_la": SimDet.get("Tmax_la"), "Tmax_ra": SimDet.get("Tmax_ra"),
+        "tau_rv": SimDet.get("tau_rv"), "kappa_aug": SimDet.get("kappa_aug"),
         "active_l0_um": g.get("Active params", {}).get("l0"),
+        "active_lr_um": g.get("Active params", {}).get("lr"),
         # loading targets
         "EDP": SimDet.get("EDP"), "nLoadSteps": SimDet.get("nLoadSteps"),
         "P_LV": SimDet.get("P_LV"), "P_RV": SimDet.get("P_RV"),

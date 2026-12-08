@@ -125,13 +125,16 @@ class BurkhoffTimevarying(object):
         params = self.mat_params
         t0 = params["t0"]
         t_trans = params.get("t_trans", 1.5 * t0)
-        tr = params["tau"]
+        # [tau_rv] optional DG0-by-matid relaxation constant (ventricles only); absent => scalar tau
+        tr = self.parameters.get("tau_region_field", params["tau"])
         t_since_activation = self._t_since_activation()
 
         # Decay: exponential tail starting at `t_trans` with continuity enforced via the A scaling term.
         decay_active = df.conditional(df.le(t_trans, t_since_activation), 1.0, 0.0)
         A = 1.0 if "trans0" in params else 0.5 * (1 - df.cos(df.pi * t_trans / t0))
-        w2 = decay_active * A * df.exp(-1.0 * (t_since_activation - t_trans) / tr)
+        # [tau_rv] clamp the exponent at 0 outside the decay window: exp() overflowed to inf (inf*0 = NaN) for a
+        # short tau at the large negative activation time used during preload; identical inside the window.
+        w2 = decay_active * A * df.exp(-1.0 * df.conditional(df.le(t_trans, t_since_activation), t_since_activation - t_trans, 0.0) / tr)
 
         return w2
 
